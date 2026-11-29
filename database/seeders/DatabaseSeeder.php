@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RolesSeeder::class,
             UsersSeeder::class,
             SocialPostsSeeder::class,
+            AuthoredPostsSeeder::class,
         ]);
     }
 }
