@@ -76,6 +76,7 @@ jobs:
             if [ "${{ inputs.branch || github.ref_name }}" != "prod" ]; then
               php artisan key:generate --force
             fi
+            php artisan optimize:clear
             php artisan down --retry=60
             php artisan migrate --force
             composer dump-autoload --optimize --no-scripts
