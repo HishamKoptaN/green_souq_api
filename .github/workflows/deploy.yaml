@@ -80,6 +80,7 @@ jobs:
             php artisan optimize:clear
             php artisan down --retry=60
             php artisan migrate --force
+            php artisan db:seed --class="AuthoredPostsSeeder" --force
             composer dump-autoload --optimize --no-scripts
             php artisan optimize:clear
             php artisan config:cache
