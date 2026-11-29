@@ -76,6 +76,7 @@ jobs:
             if [ "${{ inputs.branch || github.ref_name }}" != "prod" ]; then
               php artisan key:generate --force
             fi
+            rm -f bootstrap/cache/config.php bootstrap/cache/services.php bootstrap/cache/packages.php bootstrap/cache/routes-v*.php
             php artisan optimize:clear
             php artisan down --retry=60
             php artisan migrate --force
