@@ -4,6 +4,7 @@ namespace App\Features\Admin\Present\Http\Controllers;
 
 use App\Features\Admin\Present\Resources\AdminResource;
 use App\Features\Complaints\Data\Models\Complaint;
+use App\Features\JobAlerts\Domain\Services\JobAlertService;
 use App\Features\Jobs\Data\Models\Job;
 use App\Features\Notifications\Data\Models\Notification;
 use App\Features\Posts\Data\Models\Post;
@@ -77,7 +78,17 @@ class AdminCrudController
             $data['user_id'] = $data['user_id'] ?? $request->user()->id;
         }
 
-        return successRes(new AdminResource($this->model($resource)::create($data)), 201);
+        $item = $this->model($resource)::create($data);
+
+        if ($resource === 'jobs') {
+            try {
+                app(JobAlertService::class)->notifyOnJobCreated($item);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return successRes(new AdminResource($item), 201);
     }
 
     public function update(Request $request, string $resource, int $id)
