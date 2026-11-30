@@ -12,4 +12,11 @@ class ApiUnauthenticatedTest extends TestCase
             ->assertStatus(401)
             ->assertJsonPath('error_code', 'UNAUTHENTICATED');
     }
+
+    public function test_versioned_protected_api_returns_json_401(): void
+    {
+        $this->getJson('/api/v1/user/jobs')
+            ->assertStatus(401)
+            ->assertJsonPath('error_code', 'UNAUTHENTICATED');
+    }
 }
