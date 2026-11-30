@@ -4,7 +4,6 @@ namespace App\Features\Firebase\Domain\UseCases;
 
 use App\Features\Firebase\Data\Models\FcmToken;
 use App\Features\Firebase\Domain\Exceptions\FirebaseCredentialsMissing;
-use App\Models\Users\Device;
 use Kreait\Firebase\Auth;
 use Kreait\Firebase\Factory;
 use Kreait\Firebase\Messaging;
@@ -74,24 +73,25 @@ class FirebaseUseCases
         $request,
         $userId,
     ): array {
-        try {
-            FcmToken::table('fcm_tokens')->where('fcm_token', $request->fcmToken)->delete();
-            $device = Device::updateOrCreate(
-                ['device_id' => $request->input('device.device_id')],
-                [
-                    'user_id' => $userId,
-                    'model_name' => $request->input('device.model_name', 'Unknown'),
-                    'os_version' => $request->input('device.os_version', 'unknown'),
-                ]
-            );
-            $device->fcmTokens()->updateOrCreate(
-                ['fcm_token' => $request->fcm_token],
-                ['updated_at' => now()]
-            );
-            $this->subscribeTokenToTopic($request->fcm_token, 'all');
-        } catch (\Throwable $fcmEx) {
-            Log::error('FCM & Device Sync Error: '.$fcmEx->getMessage());
+        $token = $request->input('fcm_token') ?? $request->input('fcmToken');
+
+        if (! is_string($token) || $token === '') {
+            return [];
         }
+
+        try {
+            FcmToken::where('fcm_token', $token)->delete();
+            FcmToken::create([
+                'user_id' => $userId,
+                'fcm_token' => $token,
+                'device_type' => $request->input('device.device_type', 'unknown'),
+            ]);
+            $this->subscribeTokenToTopic($token, 'all');
+        } catch (\Throwable $fcmEx) {
+            report($fcmEx);
+        }
+
+        return [];
     }
 
     public function subscribeTokenToTopic(string $fcmToken, string $topicName)
