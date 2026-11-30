@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
+            // المسارات الحالية للتوافق مع الإصدارات المثبّتة من التطبيق.
             Route::prefix('api/auth')
                 ->name('auth.')
                 ->group(base_path('routes/auth.php'));
@@ -22,6 +23,17 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->group(base_path('routes/user.php'));
             Route::prefix('api/admin')
                 ->name('admin.')
+                ->group(base_path('routes/admin.php'));
+
+            // الإصدار الأول من الواجهة: /api/v1/*
+            Route::prefix('api/v1/auth')
+                ->name('v1.auth.')
+                ->group(base_path('routes/auth.php'));
+            Route::prefix('api/v1/user')
+                ->name('v1.user.')
+                ->group(base_path('routes/user.php'));
+            Route::prefix('api/v1/admin')
+                ->name('v1.admin.')
                 ->group(base_path('routes/admin.php'));
         },
     )
