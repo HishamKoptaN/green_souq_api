@@ -91,6 +91,28 @@ class AdminCrudController
         return successRes(new AdminResource($item), 201);
     }
 
+    public function broadcastNotification(Request $request)
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'body' => 'required|string',
+            'type' => 'sometimes|string|max:50',
+            'target_type' => 'sometimes|in:all,role',
+            'target_value' => 'required_if:target_type,role|string|max:50',
+        ]);
+
+        $notification = \App\Features\Notifications\Data\Models\Notification::create([
+            'user_id' => null,
+            'title' => $data['title'],
+            'body' => $data['body'],
+            'type' => $data['type'] ?? 'admin',
+            'target_type' => $data['target_type'] ?? 'all',
+            'target_value' => $data['target_value'] ?? null,
+        ]);
+
+        return successRes(new AdminResource($notification), 201);
+    }
+
     public function update(Request $request, string $resource, int $id)
     {
         $item = $this->model($resource)::findOrFail($id);

@@ -15,6 +15,8 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::get('/stats/chart', [AdminStatsController::class, 'chart']);
     Route::get('/activity', [AdminStatsController::class, 'activity']);
 
+    Route::post('/notifications/broadcast', [AdminCrudController::class, 'broadcastNotification']);
+
     Route::prefix('/{resource}')->where(['resource' => 'users|shops|posts|ratings|tickets|complaints|suggestions|jobs|notifications'])->group(function () {
         Route::get('/', [AdminCrudController::class, 'index']);
         Route::get('/{id}', [AdminCrudController::class, 'show'])->whereNumber('id');
