@@ -29,8 +29,8 @@ class AdminCrudController
     ];
 
     private const RULES = [
-        'users' => ['name' => 'sometimes|string|max:255', 'phone' => 'sometimes|string|max:20', 'user_type' => 'sometimes|string|max:50'],
-        'shops' => ['name' => 'sometimes|string|max:255', 'user_type' => 'sometimes|string|max:50'],
+        'users' => ['name' => 'sometimes|string|max:255', 'phone' => 'sometimes|string|max:20', 'user_type' => 'sometimes|string|max:50', 'verified' => 'sometimes|boolean', 'is_active' => 'sometimes|boolean'],
+        'shops' => ['name' => 'sometimes|string|max:255', 'user_type' => 'sometimes|string|max:50', 'verified' => 'sometimes|boolean', 'is_active' => 'sometimes|boolean'],
         'posts' => ['user_id' => 'required|exists:users,id', 'postable_type' => 'required|string', 'postable_id' => 'required|integer'],
         'ratings' => ['evaluator_id' => 'required|exists:users,id', 'rateable_type' => 'required|string', 'rateable_id' => 'required|integer', 'rating' => 'required|integer|min:1|max:5'],
         'tickets' => ['subject' => 'sometimes|string|max:255', 'type' => 'sometimes|string|max:50', 'description' => 'sometimes|string', 'status' => 'sometimes|in:open,closed'],
