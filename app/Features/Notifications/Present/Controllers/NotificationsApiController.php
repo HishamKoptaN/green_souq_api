@@ -2,14 +2,14 @@
 
 namespace App\Features\Notifications\Present\Controllers;
 
-use App\Http\Resources\Dash\NotificationResource;
-use App\Models\System\Notification;
+use App\Features\Notifications\Present\Resources\NotificationResource;
+use App\Features\Notifications\Data\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class NotificationsApiController
 {
-    protected function get(Request $request)
+    public function get(Request $request)
     {
         try {
             $currentUser = Auth::guard('sanctum')->user();
@@ -25,7 +25,7 @@ class NotificationsApiController
                     ->orWhere('target_type', 'all')
                     ->orWhere(function ($subQuery) use ($currentUser) {
                         $subQuery->where('target_type', 'role')
-                            ->whereIn('target_value', $currentUser->getRoleNames()->toArray());
+                            ->whereIn('target_value', array_filter([$currentUser->user_type]));
                     })
                     ->orWhere(function ($subQuery) {
                         $subQuery->where('target_type', 'topic')
@@ -56,7 +56,7 @@ class NotificationsApiController
                 }
             }
 
-            return successRes(NotificationResource::collection($notifications), 200);
+            return successRes(NotificationResource::collection($notifications)->resolve(), 200);
         } catch (\Exception $e) {
             report($e);
 
@@ -64,7 +64,7 @@ class NotificationsApiController
         }
     }
 
-    protected function markAsRead(Request $request, $id)
+    public function markAsRead(Request $request, $id)
     {
         try {
             $notification = Notification::find($id);
@@ -86,7 +86,7 @@ class NotificationsApiController
         }
     }
 
-    protected function markAllAsRead(Request $request)
+    public function markAllAsRead(Request $request)
     {
         try {
             $currentUser = auth()->user();
@@ -102,7 +102,7 @@ class NotificationsApiController
                     ->orWhere('target_type', 'all')
                     ->orWhere(function ($subQuery) use ($currentUser) {
                         $subQuery->where('target_type', 'role')
-                            ->whereIn('target_value', $currentUser->getRoleNames()->toArray());
+                            ->whereIn('target_value', array_filter([$currentUser->user_type]));
                     })
                     ->orWhere(function ($subQuery) {
                         $subQuery->where('target_type', 'topic')
@@ -124,7 +124,7 @@ class NotificationsApiController
         }
     }
 
-    protected function delete(Request $request, $id)
+    public function delete(Request $request, $id)
     {
         try {
             $notification = Notification::find($id);

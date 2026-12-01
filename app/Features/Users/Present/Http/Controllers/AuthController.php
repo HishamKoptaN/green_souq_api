@@ -4,6 +4,7 @@ namespace App\Features\Users\Present\Http\Controllers;
 
 use App\Events\Users\UserRegistered;
 use App\Features\Firebase\Domain\UseCases\FirebaseUseCases;
+use App\Features\JobAlerts\Domain\Services\JobAlertService;
 use App\Features\Users\Data\Models\User;
 use App\Features\Users\Domain\Enums\UserType;
 use Exception;
@@ -23,6 +24,12 @@ class AuthController
             $user = Auth::guard('sanctum')->user();
             if (! $user) {
                 return failureRes('غير مصرح بالدخول', 401);
+            }
+
+            try {
+                app(JobAlertService::class)->registerOnAppOpen($user);
+            } catch (\Throwable $e) {
+                report($e);
             }
 
             return successRes(

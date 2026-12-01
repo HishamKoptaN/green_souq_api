@@ -46,6 +46,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/jobs', [JobsController::class, 'index']);
     Route::get('/notifications', [NotificationsApiController::class, 'get']);
+    Route::post('/notifications/{id}/read', [NotificationsApiController::class, 'markAsRead']);
+    Route::post('/notifications/read-all', [NotificationsApiController::class, 'markAllAsRead']);
     Route::apiResource('/profile', ProfileUserController::class);
     Route::post('/profile/presigned', [ProfileUserController::class, 'presigned']);
 });
