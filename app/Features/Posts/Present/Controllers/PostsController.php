@@ -4,6 +4,7 @@ namespace App\Features\Posts\Present\Controllers;
 
 use App\Features\Posts\Actions\CreatePostAction;
 use App\Features\Posts\Data\Models\Post;
+use App\Features\Posts\Data\Models\SocialPost;
 use App\Features\Posts\DTOs\CreatePostDTO;
 use App\Features\Posts\Present\Resources\PostResource;
 use App\Features\Posts\Requests\StorePostRequest;
@@ -44,6 +45,26 @@ class PostsController
         }
 
         return new PostResource($user);
+    }
+
+    public function update(Request $request, string $post): JsonResponse
+    {
+        $user = Auth::guard('sanctum')->user();
+        $postModel = Post::findOrFail($post);
+        abort_if(! $user || (int) $postModel->user_id !== (int) $user->id, 403);
+
+        $data = $request->validate([
+            'content' => 'sometimes|string|max:5000',
+        ]);
+
+        if ($postModel->postable instanceof SocialPost && array_key_exists('content', $data)) {
+            $postModel->postable->update(['content' => $data['content']]);
+        }
+
+        return response()->json(
+            new PostResource($postModel->fresh(['author', 'postable'])),
+            200,
+        );
     }
 
     public function store(StorePostRequest $request, CreatePostAction $action): JsonResponse
