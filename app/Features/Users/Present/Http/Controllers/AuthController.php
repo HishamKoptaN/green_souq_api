@@ -69,6 +69,14 @@ class AuthController
     {
         $request->validate([
             'name' => 'required|string|max:255',
+            'username' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:30',
+                'regex:/^[a-zA-Z0-9_]+$/',
+                Rule::unique('users', 'username'),
+            ],
             'user_type' => ['required', Rule::enum(UserType::class)],
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:255',
@@ -98,17 +106,22 @@ class AuthController
                 'TOKEN_VERIFICATION_FAILED'
             );
         }
+        $attributes = [
+            'name' => $request->name,
+            'user_type' => $request->user_type,
+            'phone' => $request->phone,
+            'address' => $request->address,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
+            'avatar' => $request->avatar,
+        ];
+        if ($request->has('username')) {
+            $attributes['username'] = $request->input('username');
+        }
+
         $user = User::updateOrCreate(
             ['firebase_uid' => $firebaseUid],
-            [
-                'name' => $request->name,
-                'user_type' => $request->user_type,
-                'phone' => $request->phone,
-                'address' => $request->address,
-                'latitude' => $request->latitude,
-                'longitude' => $request->longitude,
-                'avatar' => $request->avatar,
-            ]
+            $attributes
         );
 
         // event(new UserRegistered($user));
