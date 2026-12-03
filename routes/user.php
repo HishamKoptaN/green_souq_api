@@ -5,6 +5,7 @@ use App\Features\Notifications\Present\Controllers\NotificationsApiController;
 use App\Features\Posts\Present\Controllers\CmntsController;
 use App\Features\Posts\Present\Controllers\LikesController;
 use App\Features\Posts\Present\Controllers\PostsController;
+use App\Features\Products\Present\Controllers\ProductsController;
 use App\Features\Profile\Present\Controllers\ProfileUserController;
 use App\Features\Ratings\Present\Controllers\RatingsController;
 use App\Features\SalesEngineers\Present\Controllers\SalesEngineersController;
@@ -37,6 +38,9 @@ Route::middleware('auth:sanctum')->group(function () {
         'shops',
         ShopsController::class,
     );
+    Route::get('/products', [ProductsController::class, 'index']);
+    Route::post('/products', [ProductsController::class, 'store']);
+    Route::post('/products/{id}/orders', [ProductsController::class, 'order']);
     Route::apiResource(
         'sales-engineers',
         SalesEngineersController::class,
