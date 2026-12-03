@@ -9,10 +9,13 @@ use App\Features\Profile\Present\Controllers\ProfileUserController;
 use App\Features\Ratings\Present\Controllers\RatingsController;
 use App\Features\SalesEngineers\Present\Controllers\SalesEngineersController;
 use App\Features\Shops\Present\Controllers\ShopsController;
+use App\Features\Shops\Present\Controllers\ShopSuggestionsController;
 use App\Features\Storage\Present\Controllers\DirectUploadController;
 use App\Features\SupportTickets\Present\Controllers\SupportTicketsController;
 use App\Features\Firebase\Domain\UseCases\FirebaseUseCases;
 use Illuminate\Http\Request;
+
+Route::post('/shops/suggestions', [ShopSuggestionsController::class, 'store']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/device-token', function (Request $request) {
