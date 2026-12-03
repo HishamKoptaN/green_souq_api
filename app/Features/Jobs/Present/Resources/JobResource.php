@@ -14,6 +14,8 @@ class JobResource extends JsonResource
             'description' => $this->description,
             'location' => $this->location ?? '',
             'companyName' => $this->company_name ?? '',
+            'contactPhone' => $this->contact_phone ?? '',
+            'contactEmail' => $this->contact_email ?? '',
             'status' => $this->status ?? 'open',
             'createdAt' => $this->created_at?->toIso8601String(),
         ];
