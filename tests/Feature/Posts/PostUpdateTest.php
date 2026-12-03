@@ -92,4 +92,19 @@ class PostUpdateTest extends TestCase
 
         $this->assertSame('النص القديم', $social->fresh()->content);
     }
+
+    public function test_show_returns_a_single_post_by_id(): void
+    {
+        $user = User::create(['name' => 'مزارع']);
+        $social = SocialPost::create(['content' => 'نص المنشور']);
+        $post = Post::create([
+            'user_id' => $user->id,
+            'postable_type' => SocialPost::class,
+            'postable_id' => $social->id,
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson("/api/user/posts/{$post->id}")
+            ->assertOk();
+    }
 }

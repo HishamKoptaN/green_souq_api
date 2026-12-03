@@ -33,18 +33,11 @@ class PostsController
         return paginateRes($query->paginate(5), PostResource::class);
     }
 
-    public function show(User $user)
+    public function show(string $post)
     {
-        $authEvaluator = Auth::guard('sanctum')->user();
-        if ($authEvaluator) {
-            $user->load([
-                'receivedRatings' => function ($q) use ($authEvaluator) {
-                    $q->where('evaluator_id', $authEvaluator->id);
-                },
-            ]);
-        }
+        $model = Post::with(['author', 'postable'])->findOrFail($post);
 
-        return new PostResource($user);
+        return new PostResource($model);
     }
 
     public function update(Request $request, string $post): JsonResponse
