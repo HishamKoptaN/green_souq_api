@@ -10,6 +10,7 @@ class LocalUploadSigner implements DirectUploadSignerInterface
     {
         return [
             'provider' => 'local',
+            'disk' => 'public',
             'file_path' => rtrim(ltrim($folder, '/'), '/').'/'.$options['public_id'].'.'.ltrim(
                 $options['extension'],
                 '.',
