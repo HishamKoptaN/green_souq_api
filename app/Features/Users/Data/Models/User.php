@@ -23,6 +23,7 @@ class User extends Authenticatable
     protected $fillable = [
         'firebase_uid', 'name', 'username', 'bio', 'user_type', 'phone', 'avatar',
         'address', 'latitude', 'longitude', 'verified', 'is_active',
+        'facebook', 'whatsapp', 'instagram', 'tiktok',
     ];
 
     protected $hidden = ['remember_token'];
