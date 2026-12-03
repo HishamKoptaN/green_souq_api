@@ -53,6 +53,7 @@ class AdminCrudTest extends TestCase
             $table->timestamps();
         });
         (require database_path('migrations/2026_11_26_000002_create_moderation_tables.php'))->up();
+        (require database_path('migrations/2026_12_03_000001_add_contact_to_jobs_table.php'))->up();
 
         $this->admin = User::create(['name' => 'مشرف', 'user_type' => 'admin']);
         $this->admin->roles()->attach(Role::create(['name' => 'admin']));
@@ -72,9 +73,16 @@ class AdminCrudTest extends TestCase
     public function test_admin_can_create_update_and_delete_job(): void
     {
         $this->actingAs($this->admin, 'sanctum')
-            ->postJson('/api/admin/jobs', ['title' => 'مهندس ري', 'description' => 'عمل ميداني'])
+            ->postJson('/api/admin/jobs', [
+                'title' => 'مهندس ري',
+                'description' => 'عمل ميداني',
+                'contact_phone' => '01000000000',
+                'contact_email' => 'jobs@example.com',
+            ])
             ->assertCreated()
-            ->assertJsonPath('title', 'مهندس ري');
+            ->assertJsonPath('title', 'مهندس ري')
+            ->assertJsonPath('contact_phone', '01000000000')
+            ->assertJsonPath('contact_email', 'jobs@example.com');
 
         $this->actingAs($this->admin, 'sanctum')
             ->putJson('/api/admin/jobs/1', ['title' => 'مهندس ري أول'])
