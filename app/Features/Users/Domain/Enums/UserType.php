@@ -9,4 +9,7 @@ enum UserType: string
     case Farmer = 'farmer';
     case AgriculturalToolsMerchant = 'agriculturalToolsMerchant';
     case JobSeeker = 'jobSeeker';
+    case TechnicalSupportEngineer = 'technicalSupportEngineer';
+    case LandscapeEngineer = 'landscapeEngineer';
+    case AgriculturalMechanizationEngineer = 'agriculturalMechanizationEngineer';
 }
