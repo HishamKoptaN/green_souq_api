@@ -84,7 +84,7 @@ class NotificationsApiController
     public function markAllAsRead(Request $request)
     {
         try {
-            $currentUser = auth()->user();
+            $currentUser = Auth::guard('sanctum')->user();
             if (! $currentUser) {
                 return failureRes(
                     'User not authenticated',
