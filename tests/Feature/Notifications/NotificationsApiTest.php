@@ -115,4 +115,22 @@ class NotificationsApiTest extends TestCase
         $this->assertNotNull($unread->fresh()->read_at);
         $this->assertTrue((bool) $read->fresh()->is_read);
     }
+
+    public function test_user_cannot_mark_another_users_notification_as_read(): void
+    {
+        $owner = User::create(['firebase_uid' => 'owner-uid', 'name' => 'مالك', 'user_type' => 'farmer']);
+        $other = User::create(['firebase_uid' => 'other-uid', 'name' => 'آخر', 'user_type' => 'farmer']);
+        $notification = Notification::create([
+            'user_id' => $owner->id,
+            'title' => 'خاص',
+            'body' => 'نص',
+            'target_type' => 'user',
+        ]);
+
+        $this->actingAs($other, 'sanctum')
+            ->postJson("/api/user/notifications/{$notification->id}/read")
+            ->assertNotFound();
+
+        $this->assertFalse((bool) $notification->fresh()->is_read);
+    }
 }

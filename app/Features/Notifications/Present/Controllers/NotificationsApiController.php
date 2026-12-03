@@ -20,18 +20,7 @@ class NotificationsApiController
                     401
                 );
             }
-            $query->where(function ($q) use ($currentUser) {
-                $q->where('user_id', $currentUser->id)
-                    ->orWhere('target_type', 'all')
-                    ->orWhere(function ($subQuery) use ($currentUser) {
-                        $subQuery->where('target_type', 'role')
-                            ->whereIn('target_value', array_filter([$currentUser->user_type]));
-                    })
-                    ->orWhere(function ($subQuery) {
-                        $subQuery->where('target_type', 'topic')
-                            ->whereIn('target_value', ['general', 'system_alerts', 'new_orders']);
-                    });
-            });
+            $this->scopeForUser($query, $currentUser);
             if ($request->has('read') && $request->get('read') !== null) {
                 $query->where('is_read', $request->get('read'));
             }
@@ -67,7 +56,13 @@ class NotificationsApiController
     public function markAsRead(Request $request, $id)
     {
         try {
-            $notification = Notification::find($id);
+            $currentUser = Auth::guard('sanctum')->user();
+            if (! $currentUser) {
+                return failureRes('User not authenticated', 401);
+            }
+            $query = Notification::query()->where('id', $id);
+            $this->scopeForUser($query, $currentUser);
+            $notification = $query->first();
             if (! $notification) {
                 return failureRes(
                     'Notification not found',
@@ -97,18 +92,7 @@ class NotificationsApiController
                 );
             }
             $query = Notification::query();
-            $query->where(function ($q) use ($currentUser) {
-                $q->where('user_id', $currentUser->id)
-                    ->orWhere('target_type', 'all')
-                    ->orWhere(function ($subQuery) use ($currentUser) {
-                        $subQuery->where('target_type', 'role')
-                            ->whereIn('target_value', array_filter([$currentUser->user_type]));
-                    })
-                    ->orWhere(function ($subQuery) {
-                        $subQuery->where('target_type', 'topic')
-                            ->whereIn('target_value', ['general', 'system_alerts', 'new_orders']);
-                    });
-            });
+            $this->scopeForUser($query, $currentUser);
             $query->where('is_read', false)->update([
                 'is_read' => true,
                 'read_at' => now(),
@@ -122,6 +106,22 @@ class NotificationsApiController
 
             return failureRes('تعذّر تحديد الإشعارات كمقروءة، الرجاء المحاولة مرة أخرى');
         }
+    }
+
+    private function scopeForUser($query, $user): void
+    {
+        $query->where(function ($q) use ($user) {
+            $q->where('user_id', $user->id)
+                ->orWhere('target_type', 'all')
+                ->orWhere(function ($subQuery) use ($user) {
+                    $subQuery->where('target_type', 'role')
+                        ->whereIn('target_value', array_filter([$user->user_type]));
+                })
+                ->orWhere(function ($subQuery) {
+                    $subQuery->where('target_type', 'topic')
+                        ->whereIn('target_value', ['general', 'system_alerts', 'new_orders']);
+                });
+        });
     }
 
     public function delete(Request $request, $id)
