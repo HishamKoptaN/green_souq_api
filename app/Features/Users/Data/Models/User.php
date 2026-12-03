@@ -14,7 +14,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['firebase_uid', 'name', 'username', 'bio', 'user_type', 'phone', 'avatar', 'address', 'latitude', 'longitude', 'verified', 'is_active'])]
+#[Fillable(['firebase_uid', 'name', 'username', 'bio', 'user_type', 'phone', 'avatar', 'address', 'latitude', 'longitude', 'verified', 'is_active', 'is_guest'])]
 #[Hidden(['remember_token'])]
 class User extends Authenticatable
 {
@@ -22,7 +22,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'firebase_uid', 'name', 'username', 'bio', 'user_type', 'phone', 'avatar',
-        'address', 'latitude', 'longitude', 'verified', 'is_active',
+        'address', 'latitude', 'longitude', 'verified', 'is_active', 'is_guest',
         'facebook', 'whatsapp', 'instagram', 'tiktok',
     ];
 
@@ -37,6 +37,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'verified' => 'boolean',
             'is_active' => 'boolean',
+            'is_guest' => 'boolean',
         ];
     }
 

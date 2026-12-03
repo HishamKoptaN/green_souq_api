@@ -78,6 +78,7 @@ class AuthController
                 Rule::unique('users', 'username'),
             ],
             'user_type' => ['required', Rule::enum(UserType::class)],
+            'is_guest' => 'sometimes|boolean',
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:255',
             'latitude' => 'nullable|numeric|between:-90,90',
@@ -109,6 +110,7 @@ class AuthController
         $attributes = [
             'name' => $request->name,
             'user_type' => $request->user_type,
+            'is_guest' => $request->boolean('is_guest'),
             'phone' => $request->phone,
             'address' => $request->address,
             'latitude' => $request->latitude,

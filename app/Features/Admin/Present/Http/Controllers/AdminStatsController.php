@@ -16,10 +16,10 @@ class AdminStatsController
     public function index()
     {
         return successRes([
-            'users' => User::count(),
-            'shops' => User::whereIn('user_type', ['shop', 'farmer'])->count(),
-            'farms' => User::where('user_type', 'farmer')->count(),
-            'salesEngineers' => User::where('user_type', 'salesEngineer')->count(),
+            'users' => User::where('is_guest', false)->count(),
+            'shops' => User::where('is_guest', false)->whereIn('user_type', ['shop', 'farmer'])->count(),
+            'farms' => User::where('is_guest', false)->where('user_type', 'farmer')->count(),
+            'salesEngineers' => User::where('is_guest', false)->where('user_type', 'salesEngineer')->count(),
             'posts' => Post::count(),
             'openTickets' => SupportTicket::where('status', 'open')->count(),
             'complaints' => Complaint::count(),
