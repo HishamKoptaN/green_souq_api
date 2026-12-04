@@ -28,6 +28,21 @@ class ProductsTest extends TestCase
             $table->timestamps();
         });
         (require database_path('migrations/2026_12_04_000001_create_products_tables.php'))->up();
+        Schema::create('notification_user', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('notification_id');
+            $table->unsignedBigInteger('user_id');
+            $table->timestamp('read_at')->nullable();
+            $table->timestamp('clicked_at')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('fcm_tokens', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->string('fcm_token');
+            $table->string('device_type')->nullable();
+            $table->timestamps();
+        });
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id')->nullable();
@@ -100,5 +115,27 @@ class ProductsTest extends TestCase
         $this->actingAs($shop, 'sanctum')
             ->postJson('/api/user/products', ['name' => 'منتج'])
             ->assertForbidden();
+    }
+
+    public function test_seller_order_status_notifies_shop_owner(): void
+    {
+        $engineer = User::create(['name' => 'Engineer', 'user_type' => UserType::SalesEngineer->value, 'firebase_uid' => uniqid('engineer-', true)]);
+        $shop = User::create(['name' => 'Shop', 'user_type' => UserType::Shop->value, 'firebase_uid' => uniqid('shop-', true)]);
+
+        $this->actingAs($engineer, 'sanctum')->postJson('/api/user/products', ['name' => 'سماد'])->assertCreated();
+        $product = Product::firstOrFail();
+        $this->actingAs($shop, 'sanctum')->postJson('/api/user/products/'.$product->id.'/orders', ['quantity' => 2])->assertCreated();
+
+        $this->actingAs($engineer, 'sanctum')
+            ->postJson('/api/user/product-orders/1/status', ['status' => 'accepted'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'accepted');
+
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $shop->id,
+            'type' => 'product_order_status',
+            'target_type' => \App\Features\Products\Data\Models\ProductOrder::class,
+            'target_value' => '1',
+        ]);
     }
 }
