@@ -2,6 +2,7 @@
 
 namespace App\Features\Products\Present\Controllers;
 
+use App\Features\Firebase\Domain\UseCases\FirebaseUseCases;
 use App\Features\Notifications\Data\Models\Notification;
 use App\Features\Products\Data\Models\Product;
 use App\Features\Users\Data\Models\User;
@@ -9,6 +10,9 @@ use App\Features\Products\Data\Models\ProductOrder;
 use App\Features\Users\Domain\Enums\UserType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Kreait\Firebase\Messaging\CloudMessage;
+use Throwable;
 
 class ProductsController
 {
@@ -68,7 +72,7 @@ class ProductsController
             'status' => 'requested',
         ]);
 
-        Notification::create([
+        $notification = Notification::create([
             'user_id' => $product->seller_id,
             'title' => 'طلب عدد جديد',
             'body' => 'تم طلب '.$data['quantity'].' من '.$product->name,
@@ -86,6 +90,54 @@ class ProductsController
             'sender_id' => $user->id,
         ]);
 
+        $this->notifySeller($notification, (int) $product->seller_id, $product->id, $order->id, $data['quantity']);
+
         return successRes(['data' => $order], 201);
+    }
+
+    private function notifySeller(Notification $notification, int $sellerId, int $productId, int $orderId, int $quantity): void
+    {
+        try {
+            DB::table('notification_user')->insertOrIgnore([
+                'notification_id' => $notification->id,
+                'user_id' => $sellerId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        $tokens = [];
+        try {
+            $tokens = DB::table('fcm_tokens')
+                ->where('user_id', $sellerId)
+                ->pluck('fcm_token')
+                ->filter()
+                ->all();
+        } catch (Throwable $e) {
+            report($e);
+
+            return;
+        }
+
+        if ($tokens === []) {
+            return;
+        }
+
+        try {
+            $message = CloudMessage::new()
+                ->withNotification(['title' => $notification->title, 'body' => $notification->body])
+                ->withData([
+                    'type' => 'product_order',
+                    'product_id' => (string) $productId,
+                    'order_id' => (string) $orderId,
+                    'quantity' => (string) $quantity,
+                    'notification_id' => (string) $notification->id,
+                ]);
+            app(FirebaseUseCases::class)->getMessaging()->sendMulticast($message, $tokens);
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 }
