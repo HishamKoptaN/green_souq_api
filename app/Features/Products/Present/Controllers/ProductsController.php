@@ -69,12 +69,13 @@ class ProductsController
 
         $data = $request->validate([
             'status' => 'required|in:requested,accepted,fulfilled,rejected',
+            'reason' => 'sometimes|nullable|string|max:500',
         ]);
 
         $order->update(['status' => $data['status']]);
         $order->refresh();
 
-        $this->notifyOrderUser($order, $product, $user->id);
+        $this->notifyOrderUser($order, $product, $user->id, $data['reason'] ?? null);
 
         return successRes(['data' => $order]);
     }
@@ -163,7 +164,7 @@ class ProductsController
         }
     }
 
-    private function notifyOrderUser(ProductOrder $order, Product $product, int $sellerId): void
+    private function notifyOrderUser(ProductOrder $order, Product $product, int $sellerId, ?string $reason = null): void
     {
         $status = $order->status;
         $title = match ($status) {
@@ -172,7 +173,7 @@ class ProductsController
             'rejected' => 'تم رفض طلبك',
             default => 'تحديث حالة طلبك',
         };
-        $body = 'المنتج '.$product->name.' — الحالة: '.$status;
+        $body = 'المنتج '.$product->name.' — الحالة: '.$status.($reason ? ' — '.$reason : '');
 
         try {
             $notification = Notification::create([
@@ -185,6 +186,7 @@ class ProductsController
                     'order_id' => $order->id,
                     'quantity' => $order->quantity,
                     'status' => $status,
+                    'reason' => $reason,
                 ],
                 'is_read' => false,
                 'target_type' => ProductOrder::class,
@@ -230,6 +232,7 @@ class ProductsController
                     'product_id' => (string) $product->id,
                     'order_id' => (string) $order->id,
                     'status' => $status,
+                    'reason' => $reason ?? '',
                     'notification_id' => (string) $notification->id,
                 ]);
             app(FirebaseUseCases::class)->getMessaging()->sendMulticast($message, $tokens);
