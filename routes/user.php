@@ -41,6 +41,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/products', [ProductsController::class, 'index']);
     Route::post('/products', [ProductsController::class, 'store']);
     Route::get('/product-orders', [ProductsController::class, 'orders']);
+    Route::post('/product-orders/{id}/status', [ProductsController::class, 'updateOrderStatus']);
     Route::post('/products/{id}/orders', [ProductsController::class, 'order']);
     Route::apiResource(
         'sales-engineers',

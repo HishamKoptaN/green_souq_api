@@ -57,6 +57,25 @@ class ProductsController
         return successRes(['data' => $orders]);
     }
 
+    public function updateOrderStatus(Request $request, string $id)
+    {
+        $user = Auth::guard('sanctum')->user();
+        $order = ProductOrder::findOrFail($id);
+        $product = Product::findOrFail($order->product_id);
+
+        if ((int) $product->seller_id !== (int) $user->id) {
+            return failureRes('فقط مهندس المبيعات يمكنه تحديث حالة الطلب', 403);
+        }
+
+        $data = $request->validate([
+            'status' => 'required|in:requested,accepted,fulfilled,rejected',
+        ]);
+
+        $order->update(['status' => $data['status']]);
+
+        return successRes(['data' => $order->refresh()]);
+    }
+
     public function order(Request $request, string $id)
     {
         $user = Auth::guard('sanctum')->user();
