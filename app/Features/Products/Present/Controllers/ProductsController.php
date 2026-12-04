@@ -2,7 +2,9 @@
 
 namespace App\Features\Products\Present\Controllers;
 
+use App\Features\Notifications\Data\Models\Notification;
 use App\Features\Products\Data\Models\Product;
+use App\Features\Users\Data\Models\User;
 use App\Features\Products\Data\Models\ProductOrder;
 use App\Features\Users\Domain\Enums\UserType;
 use Illuminate\Http\Request;
@@ -64,6 +66,24 @@ class ProductsController
             'user_id' => $user->id,
             'quantity' => $data['quantity'],
             'status' => 'requested',
+        ]);
+
+        Notification::create([
+            'user_id' => $product->seller_id,
+            'title' => 'طلب عدد جديد',
+            'body' => 'تم طلب '.$data['quantity'].' من '.$product->name,
+            'type' => 'product_order',
+            'data' => [
+                'product_id' => $product->id,
+                'order_id' => $order->id,
+                'quantity' => $data['quantity'],
+                'user_id' => $user->id,
+            ],
+            'is_read' => false,
+            'target_type' => ProductOrder::class,
+            'target_value' => (string) $order->id,
+            'sender_type' => User::class,
+            'sender_id' => $user->id,
         ]);
 
         return successRes(['data' => $order], 201);

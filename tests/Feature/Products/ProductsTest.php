@@ -28,6 +28,30 @@ class ProductsTest extends TestCase
             $table->timestamps();
         });
         (require database_path('migrations/2026_12_04_000001_create_products_tables.php'))->up();
+        Schema::create('notifications', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->string('title')->nullable();
+            $table->text('body')->nullable();
+            $table->string('type')->nullable();
+            $table->json('data')->nullable();
+            $table->string('firebase_topic')->nullable();
+            $table->string('firebase_token')->nullable();
+            $table->string('firebase_message_id')->nullable();
+            $table->boolean('is_read')->default(false);
+            $table->timestamp('read_at')->nullable();
+            $table->string('target_type')->nullable();
+            $table->string('target_value')->nullable();
+            $table->string('priority')->nullable();
+            $table->string('category')->nullable();
+            $table->string('image_url')->nullable();
+            $table->string('action_url')->nullable();
+            $table->string('action_type')->nullable();
+            $table->string('sender_type')->nullable();
+            $table->unsignedBigInteger('sender_id')->nullable();
+            $table->string('ip_address')->nullable();
+            $table->timestamps();
+        });
     }
 
     public function test_sales_engineer_can_add_product_and_shop_can_order_quantity(): void
@@ -61,6 +85,11 @@ class ProductsTest extends TestCase
             'user_id' => $shop->id,
             'quantity' => 5,
             'status' => 'requested',
+        ]);
+
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $engineer->id,
+            'type' => 'product_order',
         ]);
     }
 
