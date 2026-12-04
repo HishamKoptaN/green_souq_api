@@ -41,6 +41,16 @@ class ProductsController
         return successRes(['data' => $product], 201);
     }
 
+    public function orders(Request $request)
+    {
+        $orders = ProductOrder::query()
+            ->where('product_id', $request->integer('product_id'))
+            ->latest()
+            ->get();
+
+        return successRes(['data' => $orders]);
+    }
+
     public function order(Request $request, string $id)
     {
         $user = Auth::guard('sanctum')->user();
