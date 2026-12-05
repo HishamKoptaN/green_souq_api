@@ -7,6 +7,8 @@ use App\Features\Complaints\Data\Models\Complaint;
 use App\Features\JobAlerts\Domain\Services\JobAlertService;
 use App\Features\Jobs\Data\Models\Job;
 use App\Features\Notifications\Data\Models\Notification;
+use App\Features\Products\Data\Models\Product;
+use App\Features\Products\Data\Models\ProductOrder;
 use App\Features\Posts\Data\Models\Post;
 use App\Features\Ratings\Data\Models\Rating;
 use App\Features\Suggestions\Data\Models\Suggestion;
@@ -26,6 +28,8 @@ class AdminCrudController
         'suggestions' => Suggestion::class,
         'jobs' => Job::class,
         'notifications' => Notification::class,
+        'products' => Product::class,
+        'product-orders' => ProductOrder::class,
     ];
 
     private const RULES = [
@@ -38,12 +42,15 @@ class AdminCrudController
         'suggestions' => ['title' => 'sometimes|string|max:255', 'description' => 'sometimes|string', 'status' => 'sometimes|string|max:50'],
         'jobs' => ['title' => 'required|string|max:255', 'description' => 'required|string', 'location' => 'sometimes|string|max:255', 'company_name' => 'sometimes|string|max:255', 'contact_phone' => 'sometimes|nullable|string|max:50', 'contact_email' => 'sometimes|nullable|email|max:255', 'status' => 'sometimes|in:open,closed'],
         'notifications' => ['title' => 'sometimes|string|max:255', 'body' => 'sometimes|string', 'type' => 'sometimes|string|max:50'],
+        'products' => ['seller_id' => 'required|exists:users,id', 'name' => 'required|string|max:255', 'description' => 'sometimes|nullable|string|max:1000'],
+        'product-orders' => ['product_id' => 'required|exists:products,id', 'user_id' => 'required|exists:users,id', 'quantity' => 'required|integer|min:1', 'status' => 'sometimes|in:requested,accepted,fulfilled,rejected'],
     ];
 
     private const SEARCH_COLUMNS = [
         'users' => 'name', 'shops' => 'name', 'posts' => 'id', 'ratings' => 'id',
         'tickets' => 'subject', 'complaints' => 'title', 'suggestions' => 'title',
         'jobs' => 'title', 'notifications' => 'title',
+        'products' => 'name', 'product-orders' => 'id',
     ];
 
     public function index(Request $request, string $resource)

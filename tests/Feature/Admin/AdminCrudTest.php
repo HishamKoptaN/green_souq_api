@@ -54,6 +54,7 @@ class AdminCrudTest extends TestCase
         });
         (require database_path('migrations/2026_11_26_000002_create_moderation_tables.php'))->up();
         (require database_path('migrations/2026_12_03_000001_add_contact_to_jobs_table.php'))->up();
+        (require database_path('migrations/2026_12_04_000001_create_products_tables.php'))->up();
 
         $this->admin = User::create(['name' => 'مشرف', 'user_type' => 'admin']);
         $this->admin->roles()->attach(Role::create(['name' => 'admin']));
@@ -92,5 +93,31 @@ class AdminCrudTest extends TestCase
         $this->actingAs($this->admin, 'sanctum')
             ->deleteJson('/api/admin/jobs/1')
             ->assertOk();
+    }
+
+    public function test_admin_can_manage_products_and_orders(): void
+    {
+        $seller = User::create(['name' => 'مهندس', 'firebase_uid' => uniqid('seller-'), 'user_type' => 'salesEngineer']);
+        $shop = User::create(['name' => 'محل', 'firebase_uid' => uniqid('shop-'), 'user_type' => 'shop']);
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->postJson('/api/admin/products', ['seller_id' => $seller->id, 'name' => 'سماد'])
+            ->assertCreated()
+            ->assertJsonPath('name', 'سماد');
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->postJson('/api/admin/product-orders', [
+                'product_id' => 1,
+                'user_id' => $shop->id,
+                'quantity' => 4,
+                'status' => 'accepted',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('quantity', 4);
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson('/api/admin/products?query=سماد')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'سماد');
     }
 }
