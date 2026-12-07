@@ -55,6 +55,7 @@ class AdminCrudTest extends TestCase
         (require database_path('migrations/2026_11_26_000002_create_moderation_tables.php'))->up();
         (require database_path('migrations/2026_12_03_000001_add_contact_to_jobs_table.php'))->up();
         (require database_path('migrations/2026_12_04_000001_create_products_tables.php'))->up();
+        (require database_path('migrations/2026_12_07_000001_add_reason_to_product_orders_table.php'))->up();
 
         $this->admin = User::create(['name' => 'مشرف', 'user_type' => 'admin']);
         $this->admin->roles()->attach(Role::create(['name' => 'admin']));
@@ -110,10 +111,12 @@ class AdminCrudTest extends TestCase
                 'product_id' => 1,
                 'user_id' => $shop->id,
                 'quantity' => 4,
-                'status' => 'accepted',
+                'status' => 'rejected',
+                'reason' => 'غير متوفر',
             ])
             ->assertCreated()
-            ->assertJsonPath('quantity', 4);
+            ->assertJsonPath('quantity', 4)
+            ->assertJsonPath('reason', 'غير متوفر');
 
         $this->actingAs($this->admin, 'sanctum')
             ->getJson('/api/admin/products?query=سماد')

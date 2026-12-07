@@ -43,7 +43,7 @@ class AdminCrudController
         'jobs' => ['title' => 'required|string|max:255', 'description' => 'required|string', 'location' => 'sometimes|string|max:255', 'company_name' => 'sometimes|string|max:255', 'contact_phone' => 'sometimes|nullable|string|max:50', 'contact_email' => 'sometimes|nullable|email|max:255', 'status' => 'sometimes|in:open,closed'],
         'notifications' => ['title' => 'sometimes|string|max:255', 'body' => 'sometimes|string', 'type' => 'sometimes|string|max:50'],
         'products' => ['seller_id' => 'required|exists:users,id', 'name' => 'required|string|max:255', 'description' => 'sometimes|nullable|string|max:1000'],
-        'product-orders' => ['product_id' => 'required|exists:products,id', 'user_id' => 'required|exists:users,id', 'quantity' => 'required|integer|min:1', 'status' => 'sometimes|in:requested,accepted,fulfilled,rejected'],
+        'product-orders' => ['product_id' => 'required|exists:products,id', 'user_id' => 'required|exists:users,id', 'quantity' => 'required|integer|min:1', 'status' => 'sometimes|in:requested,accepted,fulfilled,rejected', 'reason' => 'sometimes|nullable|string|max:500'],
     ];
 
     private const SEARCH_COLUMNS = [
