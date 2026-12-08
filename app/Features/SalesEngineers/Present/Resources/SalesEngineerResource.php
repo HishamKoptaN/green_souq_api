@@ -11,6 +11,7 @@ class SalesEngineerResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'username' => $this->username,
             'user_type' => $this->user_type,
             'phone' => $this->phone,
             'rating' => $this->receivedRatings->first()?->rating ?? null,

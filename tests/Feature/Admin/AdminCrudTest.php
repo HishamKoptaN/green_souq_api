@@ -53,6 +53,9 @@ class AdminCrudTest extends TestCase
             $table->timestamps();
         });
         (require database_path('migrations/2026_11_26_000002_create_moderation_tables.php'))->up();
+        (require database_path('migrations/2026_12_03_000001_add_contact_to_jobs_table.php'))->up();
+        (require database_path('migrations/2026_12_04_000001_create_products_tables.php'))->up();
+        (require database_path('migrations/2026_12_07_000001_add_reason_to_product_orders_table.php'))->up();
 
         $this->admin = User::create(['name' => 'مشرف', 'user_type' => 'admin']);
         $this->admin->roles()->attach(Role::create(['name' => 'admin']));
@@ -72,9 +75,16 @@ class AdminCrudTest extends TestCase
     public function test_admin_can_create_update_and_delete_job(): void
     {
         $this->actingAs($this->admin, 'sanctum')
-            ->postJson('/api/admin/jobs', ['title' => 'مهندس ري', 'description' => 'عمل ميداني'])
+            ->postJson('/api/admin/jobs', [
+                'title' => 'مهندس ري',
+                'description' => 'عمل ميداني',
+                'contact_phone' => '01000000000',
+                'contact_email' => 'jobs@example.com',
+            ])
             ->assertCreated()
-            ->assertJsonPath('title', 'مهندس ري');
+            ->assertJsonPath('title', 'مهندس ري')
+            ->assertJsonPath('contact_phone', '01000000000')
+            ->assertJsonPath('contact_email', 'jobs@example.com');
 
         $this->actingAs($this->admin, 'sanctum')
             ->putJson('/api/admin/jobs/1', ['title' => 'مهندس ري أول'])
@@ -84,5 +94,33 @@ class AdminCrudTest extends TestCase
         $this->actingAs($this->admin, 'sanctum')
             ->deleteJson('/api/admin/jobs/1')
             ->assertOk();
+    }
+
+    public function test_admin_can_manage_products_and_orders(): void
+    {
+        $seller = User::create(['name' => 'مهندس', 'firebase_uid' => uniqid('seller-'), 'user_type' => 'salesEngineer']);
+        $shop = User::create(['name' => 'محل', 'firebase_uid' => uniqid('shop-'), 'user_type' => 'shop']);
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->postJson('/api/admin/products', ['seller_id' => $seller->id, 'name' => 'سماد'])
+            ->assertCreated()
+            ->assertJsonPath('name', 'سماد');
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->postJson('/api/admin/product-orders', [
+                'product_id' => 1,
+                'user_id' => $shop->id,
+                'quantity' => 4,
+                'status' => 'rejected',
+                'reason' => 'غير متوفر',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('quantity', 4)
+            ->assertJsonPath('reason', 'غير متوفر');
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson('/api/admin/products?query=سماد')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'سماد');
     }
 }

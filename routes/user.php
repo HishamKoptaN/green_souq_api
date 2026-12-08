@@ -5,14 +5,18 @@ use App\Features\Notifications\Present\Controllers\NotificationsApiController;
 use App\Features\Posts\Present\Controllers\CmntsController;
 use App\Features\Posts\Present\Controllers\LikesController;
 use App\Features\Posts\Present\Controllers\PostsController;
+use App\Features\Products\Present\Controllers\ProductsController;
 use App\Features\Profile\Present\Controllers\ProfileUserController;
 use App\Features\Ratings\Present\Controllers\RatingsController;
 use App\Features\SalesEngineers\Present\Controllers\SalesEngineersController;
 use App\Features\Shops\Present\Controllers\ShopsController;
+use App\Features\Shops\Present\Controllers\ShopSuggestionsController;
 use App\Features\Storage\Present\Controllers\DirectUploadController;
 use App\Features\SupportTickets\Present\Controllers\SupportTicketsController;
 use App\Features\Firebase\Domain\UseCases\FirebaseUseCases;
 use Illuminate\Http\Request;
+
+Route::post('/shops/suggestions', [ShopSuggestionsController::class, 'store']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/device-token', function (Request $request) {
@@ -34,6 +38,11 @@ Route::middleware('auth:sanctum')->group(function () {
         'shops',
         ShopsController::class,
     );
+    Route::get('/products', [ProductsController::class, 'index']);
+    Route::post('/products', [ProductsController::class, 'store']);
+    Route::get('/product-orders', [ProductsController::class, 'orders']);
+    Route::post('/product-orders/{id}/status', [ProductsController::class, 'updateOrderStatus']);
+    Route::post('/products/{id}/orders', [ProductsController::class, 'order']);
     Route::apiResource(
         'sales-engineers',
         SalesEngineersController::class,

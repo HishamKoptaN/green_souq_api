@@ -88,4 +88,49 @@ class NotificationsApiTest extends TestCase
         $this->assertTrue((bool) $notification->fresh()->is_read);
         $this->assertNotNull($notification->fresh()->read_at);
     }
+
+    public function test_marking_all_notifications_as_read_updates_unread_only(): void
+    {
+        $user = User::create(['firebase_uid' => 'n-uid-3', 'name' => 'اختبار', 'user_type' => 'farmer']);
+        $unread = Notification::create([
+            'user_id' => $user->id,
+            'title' => 'غير مقروء',
+            'body' => 'نص',
+            'target_type' => 'all',
+        ]);
+        $read = Notification::create([
+            'user_id' => $user->id,
+            'title' => 'مقروء',
+            'body' => 'نص',
+            'target_type' => 'all',
+            'is_read' => true,
+            'read_at' => now()->subDay(),
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/user/notifications/read-all')
+            ->assertOk();
+
+        $this->assertTrue((bool) $unread->fresh()->is_read);
+        $this->assertNotNull($unread->fresh()->read_at);
+        $this->assertTrue((bool) $read->fresh()->is_read);
+    }
+
+    public function test_user_cannot_mark_another_users_notification_as_read(): void
+    {
+        $owner = User::create(['firebase_uid' => 'owner-uid', 'name' => 'مالك', 'user_type' => 'farmer']);
+        $other = User::create(['firebase_uid' => 'other-uid', 'name' => 'آخر', 'user_type' => 'farmer']);
+        $notification = Notification::create([
+            'user_id' => $owner->id,
+            'title' => 'خاص',
+            'body' => 'نص',
+            'target_type' => 'user',
+        ]);
+
+        $this->actingAs($other, 'sanctum')
+            ->postJson("/api/user/notifications/{$notification->id}/read")
+            ->assertNotFound();
+
+        $this->assertFalse((bool) $notification->fresh()->is_read);
+    }
 }
