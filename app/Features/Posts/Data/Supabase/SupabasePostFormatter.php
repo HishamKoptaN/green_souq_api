@@ -31,7 +31,6 @@ final class SupabasePostFormatter
                 'is_like' => $isLiked,
                 'likes_count' => (int) ($post['likes_count'] ?? 0),
                 'cmnts_count' => (int) ($post['comments_count'] ?? 0),
-                'comments_count' => (int) ($post['comments_count'] ?? 0),
                 'shares_count' => (int) ($post['shares_count'] ?? 0),
             ],
             'media' => is_array($media) ? $media : [],

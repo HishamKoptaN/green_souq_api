@@ -49,7 +49,7 @@ final class SupabasePostsRepository
             }
         }
 
-        $data = array_map(fn (array $post) => $this->formatPost(
+        $data = array_map(fn (array $post) => SupabasePostFormatter::format(
             $post,
             isset($likedIds[(int) $post['id']]),
             $authors->get((int) $post['user_id']),
@@ -79,7 +79,7 @@ final class SupabasePostsRepository
         $rows = $response->json();
         $post = is_array($rows) && isset($rows[0]) && is_array($rows[0]) ? $rows[0] : [];
 
-        return $this->formatPost($post, false, $user);
+        return SupabasePostFormatter::format($post, false, $user);
     }
 
     public function toggleLike(int $postId, int $userId): bool
@@ -108,11 +108,6 @@ final class SupabasePostsRepository
             'id' => 'eq.'.$postId,
             'user_id' => 'eq.'.$userId,
         ], null, ['Prefer' => 'return=minimal']);
-    }
-
-    public function formatPost(array $post, bool $isLiked = false, ?User $author = null): array
-    {
-        return SupabasePostFormatter::format($post, $isLiked, $author);
     }
 
     private function totalFromContentRange(string $contentRange): ?int
