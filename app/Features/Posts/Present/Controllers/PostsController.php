@@ -5,19 +5,29 @@ namespace App\Features\Posts\Present\Controllers;
 use App\Features\Posts\Actions\CreatePostAction;
 use App\Features\Posts\Data\Models\Post;
 use App\Features\Posts\Data\Models\SocialPost;
+use App\Features\Posts\Data\Supabase\SupabasePostsRepository;
 use App\Features\Posts\DTOs\CreatePostDTO;
 use App\Features\Posts\Present\Resources\PostResource;
 use App\Features\Posts\Requests\StorePostRequest;
-use App\Features\Users\Data\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class PostsController
 {
-    public function index(Request $request)
+    public function index(Request $request, SupabasePostsRepository $supabase)
     {
         $user = Auth::guard('sanctum')->user();
+        if (SupabasePostsRepository::enabled()) {
+            return response()->json($supabase->index(
+                $user,
+                max(1, (int) $request->query('page', 1)),
+                $request->query('type'),
+                $request->has('user_id') ? (int) $request->query('user_id') : null,
+            ));
+        }
+
         $query = Post::with(['author', 'postable'])->latest();
         if ($request->has('user_id')) {
             $targetUserId = $request->query('user_id');
@@ -60,8 +70,28 @@ class PostsController
         );
     }
 
-    public function store(StorePostRequest $request, CreatePostAction $action): JsonResponse
-    {
+    public function store(
+        StorePostRequest $request,
+        CreatePostAction $action,
+        SupabasePostsRepository $supabase,
+    ): JsonResponse {
+        if (SupabasePostsRepository::enabled()) {
+            $validated = $request->validated();
+            if (($validated['type'] ?? null) !== 'social') {
+                throw ValidationException::withMessages(['type' => ['Supabase posts currently support social posts.']]);
+            }
+            $media = $validated['media'] ?? [];
+            if (! is_array($media)) {
+                throw ValidationException::withMessages(['media' => ['The media field must be an array.']]);
+            }
+
+            return response()->json($supabase->store(
+                Auth::guard('sanctum')->user(),
+                $validated['content'] ?? null,
+                $media,
+            ), 201);
+        }
+
         return response()->json(
             new PostResource(
                 $action->execute(
@@ -73,5 +103,15 @@ class PostsController
             ),
             201,
         );
+    }
+
+    public function destroy(string $post, SupabasePostsRepository $supabase): JsonResponse
+    {
+        if (! SupabasePostsRepository::enabled()) {
+            abort(501, 'Delete posts is currently available only for the Supabase driver.');
+        }
+        $supabase->delete((int) $post, (int) Auth::guard('sanctum')->user()->id);
+
+        return response()->json(['message' => 'ok']);
     }
 }
