@@ -1,5 +1,6 @@
 <?php
 
+use App\Features\Firebase\Domain\UseCases\FirebaseUseCases;
 use App\Features\Jobs\Present\Controllers\JobsController;
 use App\Features\Notifications\Present\Controllers\NotificationsApiController;
 use App\Features\Posts\Present\Controllers\CmntsController;
@@ -13,7 +14,6 @@ use App\Features\Shops\Present\Controllers\ShopsController;
 use App\Features\Shops\Present\Controllers\ShopSuggestionsController;
 use App\Features\Storage\Present\Controllers\DirectUploadController;
 use App\Features\SupportTickets\Present\Controllers\SupportTicketsController;
-use App\Features\Firebase\Domain\UseCases\FirebaseUseCases;
 use Illuminate\Http\Request;
 
 Route::post('/shops/suggestions', [ShopSuggestionsController::class, 'store']);
@@ -24,6 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         return response()->json(['message' => 'ok']);
     });
+    Route::post('/posts/presigned', [PostsController::class, 'presigned']);
     Route::apiResource('/posts', PostsController::class);
     Route::apiResource('/likes', LikesController::class);
     Route::apiResource('/cmnts', CmntsController::class);

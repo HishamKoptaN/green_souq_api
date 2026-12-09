@@ -9,6 +9,7 @@ use App\Features\Posts\Data\Supabase\SupabasePostsRepository;
 use App\Features\Posts\DTOs\CreatePostDTO;
 use App\Features\Posts\Present\Resources\PostResource;
 use App\Features\Posts\Requests\StorePostRequest;
+use App\Features\Storage\Data\Contracts\DirectUploadSignerInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -68,6 +69,16 @@ class PostsController
             new PostResource($postModel->fresh(['author', 'postable'])),
             200,
         );
+    }
+
+    public function presigned(Request $request, DirectUploadSignerInterface $signer)
+    {
+        $validated = $request->validate(['extension' => ['required', 'string', 'max:10']]);
+
+        return response()->json($signer->generateSignature('posts', [
+            'public_id' => $request->user()?->id.'_'.time(),
+            'extension' => $validated['extension'],
+        ]));
     }
 
     public function store(
